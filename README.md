@@ -60,5 +60,7 @@ The k6 and JMeter scripts are written and the JMX is well-formed, but neither to
 ## Layout
 `src/` ingestion, indexing, storage, graph (LangGraph), tools, mcp_servers, agents, optimization, api, ui - `tests/` unit, eval, red_team, load - `docs/`.
 
+Sample app screenshots are present in `tests/app_screenshots`.
+
 ## Deployment
 `Dockerfile` builds the API with the model and index baked in. Live endpoint: _to be filled after deployment_.
