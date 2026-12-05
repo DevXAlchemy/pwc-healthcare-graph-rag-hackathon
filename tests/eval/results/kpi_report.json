@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "context_recall": 1.0,
+    "faithfulness": 1.0,
+    "multihop_accuracy": 1.0,
+    "token_reduction_pct": 65.4,
+    "pass": {
+      "context_recall": true,
+      "faithfulness": true,
+      "multihop_accuracy": true,
+      "token_reduction_pct": true
+    }
+  },
+  "rows": [
+    {
+      "id": "q1",
+      "hops": 1,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 63.27,
+      "cache_hit": false
+    },
+    {
+      "id": "q2",
+      "hops": 1,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 63.27,
+      "cache_hit": false
+    },
+    {
+      "id": "q3",
+      "hops": 1,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 70.26,
+      "cache_hit": false
+    },
+    {
+      "id": "q4",
+      "hops": 2,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 70.7,
+      "cache_hit": false
+    },
+    {
+      "id": "q5",
+      "hops": 2,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 67.06,
+      "cache_hit": false
+    },
+    {
+      "id": "q6",
+      "hops": 3,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 70.26,
+      "cache_hit": false
+    },
+    {
+      "id": "q7",
+      "hops": 3,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 57.12,
+      "cache_hit": false
+    },
+    {
+      "id": "q8",
+      "hops": 2,
+      "recall": 1.0,
+      "answer_ok": true,
+      "faithfulness": 1.0,
+      "reduction": 61.23,
+      "cache_hit": false
+    }
+  ],
+  "ts": 1796464116.2247944,
+  "llm": "anthropic/claude-sonnet-5.5"
+}

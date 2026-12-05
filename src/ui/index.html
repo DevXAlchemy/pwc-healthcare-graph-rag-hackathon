@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Healthcare Graph RAG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1720;--card:#18222e;--card2:#1e2b3a;--line:#2a3a4c;--ink:#e6edf3;--mut:#8b9bab;--acc:#e0701b;--ok:#3fb68b;--warn:#e3b341;--bad:#e5534b;--blue:#58a6ff;--violet:#b392f0}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center}
+h1{font-size:16px;margin:0}nav button{background:none;border:0;color:var(--mut);padding:8px 12px;cursor:pointer;font-size:14px;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}nav button.on{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding:16px 20px;max-width:1280px;margin:0 auto}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+textarea,select{background:#0f1720;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+textarea{width:100%;height:70px}button.go{background:var(--acc);border:0;color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit}
+pre{white-space:pre-wrap;margin:0;font:13px/1.5 ui-monospace,monospace}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:8px;padding:12px 14px}
+.k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:26px;font-weight:600;margin-top:6px;line-height:1}.v small{font-size:13px;font-weight:400;color:var(--mut);margin-left:3px}
+.sub{font-size:12px;color:var(--mut);margin-top:6px}
+.sec{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
+.tab{display:none}.tab.on{display:block}#g3d{height:560px;background:#0a1118;border-radius:8px;position:relative}
+.pill{padding:2px 9px;border-radius:10px;font-size:12px;font-weight:500}.pill.ok{background:#173d31;color:var(--ok)}.pill.bad{background:#46201e;color:var(--bad)}.pill.warn{background:#4a3a12;color:var(--warn)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.md{margin-top:14px;line-height:1.55}.md:empty{display:none}.md h1{font-size:18px;margin:0 0 10px}.md h2{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
+.md ul,.md ol{margin:6px 0;padding-left:22px}.md code{background:#0f1720;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:12px ui-monospace,monospace}
+.md table{border-collapse:collapse;width:100%;max-width:520px;margin:6px 0;background:var(--card2);border-radius:8px;overflow:hidden}
+.md th,.md td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line)}.md th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;background:#142030}
+.md td:last-child,.md th:last-child{text-align:right}.md tr:last-child td{border-bottom:0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}.split .card{margin-bottom:0}
+@media(max-width:900px){.split{grid-template-columns:1fr}}.md:empty{display:none}
+table.inc{width:100%;border-collapse:collapse}table.inc th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.inc td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.inc tbody tr{cursor:pointer}table.inc tbody tr:hover{background:var(--card2)}
+table.inc tbody tr.sel{background:var(--card2);box-shadow:inset 3px 0 var(--acc)}.rcaid{text-transform:none;letter-spacing:0;margin-left:8px;color:var(--mut)}
+.dt{color:var(--mut);font-size:12px}
+.note{font-size:12px;color:var(--mut);margin-bottom:8px}
+#dagwrap{overflow:auto}#dagwrap svg{display:block;margin:0 auto}
+
+</style></head><body>
+<header><h1>Healthcare Graph RAG</h1><nav>
+<button class="on" data-t="q">Query</button><button data-t="g">Knowledge Graph</button><button data-t="d">LangGraph DAG</button><button data-t="o">Observability / SRE / RCA</button></nav>
+<span style="margin-left:auto">Tenant <select id="tenant"></select></span></header>
+<main>
+<section id="q" class="tab on"><div class="card"><textarea id="qi">A patient takes Zorvatrin and is prescribed Kelmapine. Which prior authorization policy applies to Kelmapine?</textarea>
+<p>Max hops <select id="hops"><option>1</option><option selected>2</option><option>3</option></select> <button class="go" onclick="ask()">Ask</button></p></div>
+<div class="card"><div id="meta" class="tiles"></div></div><div class="card"><p class="sec">Answer</p><pre id="ans">-</pre></div></section>
+<section id="g" class="tab"><div class="card"><div class="note" id="gnote"></div><div id="g3d"></div>
+<div class="legend"><span><i style="background:#e0701b"></i>Drug</span><span><i style="background:#58a6ff"></i>Enzyme</span><span><i style="background:#3fb68b"></i>Condition</span><span><i style="background:#b392f0"></i>Policy</span><span><i style="background:#e3b341"></i>CPT</span><span><i style="background:#fff"></i>Retrieved by last query</span></div></div></section>
+<section id="d" class="tab"><div class="card"><div class="note">Compiled LangGraph topology. Dashed = conditional route; orange = retry loop (widen hop radius and re-retrieve).</div><div id="dagwrap">loading…</div>
+<div class="legend"><span><i style="background:#e5534b"></i>Red Team guard</span><span><i style="background:#e3b341"></i>SRE</span><span><i style="background:#58a6ff"></i>Retrieval &amp; synthesis</span><span><i style="background:#3fb68b"></i>Verification</span><span><i style="background:#b392f0"></i>Observability</span></div></div></section>
+<section id="o" class="tab"><div class="card"><p class="sec">Observability — rolling KPIs</p><div id="kpi" class="tiles"></div></div>
+<div class="card"><p class="sec">SRE — reliability controls</p><div id="sre" class="tiles"></div></div>
+<div class="split"><div class="card"><p class="sec">Incidents</p><div id="inc"></div></div>
+<div class="card"><p class="sec">Root Cause Analysis <span id="rcaid" class="rcaid"></span></p><div id="rep" class="md"><div class="sub">Select an incident to view its RCA.</div></div></div></div>
+</section>
+</main>
+<script src="https://unpkg.com/3d-force-graph"></script>
+<script src="https://unpkg.com/force-graph"></script>
+<script>
+const $=id=>document.getElementById(id);let hl=new Set(),fg;
+const tenant=()=>$('tenant').value;
+const tile=(k,v,unit='',c='',sub='')=>`<div class="tile" style="--c:${c||'var(--line)'}"><div class="k">${k}</div><div class="v">${v}${unit?`<small>${unit}</small>`:''}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+const num=(x,d=0)=>x==null||isNaN(x)?'–':(+x).toFixed(d);
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+function md(src){const L=src.split('\n');let o='',i=0;
+ while(i<L.length){const l=L[i];
+  if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i]))rows.push(L[i++]);const cells=r=>r.replace(/^\||\|\s*$/g,'').split('|').map(c=>c.trim());
+   const body=rows.filter(r=>!/^\|[\s|:-]+\|?\s*$/.test(r));o+='<table><thead><tr>'+cells(body[0]).map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>'+body.slice(1).map(r=>'<tr>'+cells(r).map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table>';continue}
+  if(/^# /.test(l))o+=`<h1>${inl(l.slice(2))}</h1>`;else if(/^## /.test(l))o+=`<h2>${inl(l.slice(3))}</h2>`;
+  else if(/^\s*-\s/.test(l)){o+='<ul>';while(i<L.length&&/^\s*-\s/.test(L[i]))o+=`<li>${inl(L[i++].replace(/^\s*-\s/,''))}</li>`;o+='</ul>';continue}
+  else if(/^\d+\.\s/.test(l)){o+='<ol>';while(i<L.length&&/^\d+\.\s/.test(L[i]))o+=`<li>${inl(L[i++].replace(/^\d+\.\s/,''))}</li>`;o+='</ol>';continue}
+  else if(l.trim())o+=`<p>${inl(l)}</p>`;i++}
+ return o}
+const pill=(t,c)=>`<span class="pill ${c}">${t}</span>`;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');
+ if(b.dataset.t=='g')loadGraph();if(b.dataset.t=='d')loadDag();if(b.dataset.t=='o')loadOps();});
+async function ask(){$('ans').textContent='…';const r=await fetch('/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:$('qi').value,tenant_id:tenant(),max_hops:+$('hops').value})});const j=await r.json();
+ $('ans').textContent=j.answer;hl=new Set((j.edges||[]).flatMap(e=>[e.head,e.tail]));
+ const f=j.faithfulness;
+ $('meta').innerHTML=tile('Faithfulness',num(f,2),'',f>=.95?'var(--ok)':'var(--bad)')+tile('Token reduction',num(j.token_report?.reduction_pct,1),'%','var(--blue)')+tile('Latency',num(j.latency_ms?.wall),'ms','var(--violet)')+tile('Hops',j.max_hops??'–','','var(--acc)')+tile('Cache',j.cache_hit?'Hit':'Miss','',j.cache_hit?'var(--ok)':'var(--line)')+tile('Guardrail',j.blocked?'Blocked':'Passed','',j.blocked?'var(--bad)':'var(--ok)',j.blocked?j.block_category:'');}
+window.ask=ask;
+const COL={DRUG:'#e0701b',ENZ:'#58a6ff',COND:'#3fb68b',POL:'#b392f0',CPT:'#e3b341'};
+function webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+async function loadGraph(){const d=await (await fetch('/graph/'+tenant())).json();
+ const data={nodes:d.nodes.map(n=>({...n})),links:d.links.map(l=>({...l}))};const el=$('g3d');el.innerHTML='';fg=null;
+ let used3d=false;
+ if(webgl()){try{fg=ForceGraph3D()(el).width(el.clientWidth).height(560).graphData(data).nodeLabel(n=>n.label+' ('+n.id+')').nodeColor(n=>hl.has(n.id)?'#fff':(COL[n.type]||'#888')).linkLabel('relation').linkDirectionalArrowLength(4).linkColor(()=>'#5a6b7c').backgroundColor('#0a1118');used3d=true}catch(e){el.innerHTML='';fg=null}}
+ if(!used3d){ // 2D canvas fallback when WebGL is unavailable
+  fg=ForceGraph()(el).width(el.clientWidth).height(560).graphData(data).backgroundColor('#0a1118').nodeRelSize(6).nodeColor(n=>hl.has(n.id)?'#fff':(COL[n.type]||'#888')).nodeLabel(n=>n.label+' ('+n.id+')')
+   .linkColor(()=>'#5a6b7c').linkDirectionalArrowLength(5).linkDirectionalArrowRelPos(1).linkLabel('relation')
+   .nodeCanvasObjectMode(()=>'after').nodeCanvasObject((n,ctx,s)=>{ctx.font=`${11/s}px sans-serif`;ctx.fillStyle='#c9d4de';ctx.textAlign='center';ctx.fillText(n.label,n.x,n.y+11/s+4)});}
+ $('gnote').textContent=used3d?'3D view — drag to rotate, scroll to zoom.':'WebGL is unavailable in this browser, showing the 2D view.';}
+const CAT={red_team_guard:'#e5534b',sre_gate:'#e3b341',degraded_response:'#e3b341',cache_lookup:'#58a6ff',retrieve:'#58a6ff',synthesize:'#58a6ff',citation_verify:'#3fb68b',widen:'#e0701b',finalize:'#3fb68b',observe:'#b392f0'};
+async function loadDag(){const j=await (await fetch('/dag')).json();const names=j.nodes,adj={};names.forEach(n=>adj[n]=[]);j.edges.forEach(e=>adj[e.source].push(e.target));
+ // layer by DFS, ignoring back edges so the retry loop doesn't break the layout
+ const state={},back=new Set(),order=[];const dfs=u=>{state[u]=1;adj[u].forEach(v=>{if(state[v]==1)back.add(u+'>'+v);else if(!state[v])dfs(v)});state[u]=2;order.unshift(u)};dfs('__start__');
+ const layer={};order.forEach(u=>{layer[u]=layer[u]||0;adj[u].forEach(v=>{if(!back.has(u+'>'+v))layer[v]=Math.max(layer[v]||0,layer[u]+1)})});
+ const rows={};names.forEach(n=>(rows[layer[n]]=rows[layer[n]]||[]).push(n));const W=170,H=62,GX=40,GY=46;const maxc=Math.max(...Object.values(rows).map(r=>r.length));
+ const width=maxc*(W+GX)+GX,pos={};Object.entries(rows).forEach(([l,r])=>r.forEach((n,i)=>{pos[n]={x:(width-r.length*(W+GX)+GX)/2+i*(W+GX)+W/2,y:GY/2+l*(H+GY)+H/2}}));
+ const height=(Object.keys(rows).length)*(H+GY)+10;
+ let svg=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${[['a','#5a6b7c'],['b','#e0701b']].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ j.edges.forEach(e=>{const a=pos[e.source],b=pos[e.target],isBack=back.has(e.source+'>'+e.target);let d;
+  if(isBack){const x=Math.max(a.x,b.x)+W/2+22;d=`M${a.x+W/2} ${a.y} C${x} ${a.y} ${x} ${b.y} ${b.x+W/2} ${b.y}`}
+  else{const y1=a.y+H/2,y2=b.y-H/2,m=(y1+y2)/2;d=`M${a.x} ${y1} C${a.x} ${m} ${b.x} ${m} ${b.x} ${y2}`}
+  svg+=`<path d="${d}" fill="none" stroke="${isBack?'#e0701b':'#5a6b7c'}" stroke-width="${isBack?2:1.5}" ${e.conditional&&!isBack?'stroke-dasharray="5 4"':''} marker-end="url(#${isBack?'b':'a'})"/>`});
+ names.forEach(n=>{const p=pos[n],special=n.startsWith('__'),c=CAT[n]||'#5a6b7c',label=special?n.replace(/_/g,'').toUpperCase():n;
+  svg+=`<g transform="translate(${p.x-W/2},${p.y-H/2})"><rect width="${W}" height="${H}" rx="${special?H/2:10}" fill="#18222e" stroke="${c}" stroke-width="1.5"/>${special?'':`<rect width="5" height="${H}" rx="2" fill="${c}"/>`}<text x="${W/2}" y="${H/2+4}" text-anchor="middle" fill="#e6edf3" font-size="13" font-family="system-ui">${label}</text></g>`});
+ $('dagwrap').innerHTML=svg+'</svg>';}
+async function loadOps(){const m=await (await fetch('/metrics')).json(),r=m.rolling,s=m.sre,has=r.n>0;
+ const fc=v=>v>=.95?'var(--ok)':'var(--bad)';
+ $('kpi').innerHTML=has?tile('Queries',r.n,'','var(--blue)',r.blocked+' blocked')+tile('P95 latency',num(r.p95_ms),'ms',r.p95_ms<2500?'var(--ok)':'var(--bad)','target < 2500 ms')
+  +tile('Cache hit ratio',num(r.cache_hit_ratio*100,1),'%','var(--violet)')+tile('Faithfulness',num(r.faithfulness,2),'',fc(r.faithfulness),'target ≥ 0.95')
+  +tile('Token reduction',num(r.token_reduction_pct,1),'%',r.token_reduction_pct>=40?'var(--ok)':'var(--warn)','target ≥ 40%')+tile('Avg LLM tokens',num(r.avg_tokens),'','var(--blue)')
+  :'<div class="sub">No queries recorded yet — run one from the Query tab.</div>';
+ const st=s.state=='closed'?pill('Closed','ok'):s.state=='open'?pill('Open','bad'):pill('Half-open','warn');
+ $('sre').innerHTML=tile('Circuit breaker',st,'',s.state=='closed'?'var(--ok)':'var(--bad)')+tile('Hop cap',s.hop_cap,'/ 3',s.hop_cap<3?'var(--warn)':'var(--ok)',s.hop_cap<3?'throttled by SRE':'normal')
+  +tile('Live P95',num(s.p95_ms),'ms','var(--violet)')+tile('Fallback model',s.fallback_model?'Active':'Off','',s.fallback_model?'var(--warn)':'var(--line)')+tile('HTTP 429s',s.rate_limited,'','var(--line)');
+ const inc=await (await fetch('/incidents')).json();const list=inc.incidents||[];
+ const SEV={circuit_open:['Critical','bad'],latency_p95:['Warning','warn'],rate_limit:['Warning','warn']};
+ const label=t=>t.replace(/_/g,' ');const when=ts=>new Date(ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ $('inc').innerHTML=list.length?`<table class="inc"><thead><tr><th>Time</th><th>Type</th><th>Severity</th><th>Detail</th></tr></thead><tbody>`+list.map((i,n)=>{const sv=SEV[i.type]||['Info','ok'];
+  return `<tr data-n="${n}"><td class="dt">${when(i.ts)}</td><td>${label(i.type)}</td><td>${pill(sv[0],sv[1])}</td><td>${esc(i.detail||'–')}</td></tr>`}).join('')+'</tbody></table>':'<div class="sub">No incidents recorded.</div>';
+ const show=async tr=>{$('inc').querySelectorAll('tr').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const i=list[+tr.dataset.n];$('rcaid').textContent=i.report?'· '+when(i.ts):'';
+  $('rep').innerHTML=i.report?md((await (await fetch('/incidents/'+i.report)).json()).markdown):'<div class="sub">No RCA report was generated for this incident.</div>';};
+ $('inc').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>show(tr));const first=$('inc').querySelector('tbody tr');if(first)show(first);else{$('rep').innerHTML='<div class="sub">Select an incident to view its RCA.</div>';$('rcaid').textContent=''}}
+(async()=>{const t=await (await fetch('/tenants')).json();$('tenant').innerHTML=t.map(x=>`<option>${x}</option>`).join('');})();
+</script></body></html>

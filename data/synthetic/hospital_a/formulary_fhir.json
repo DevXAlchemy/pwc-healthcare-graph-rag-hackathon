@@ -1,0 +1,115 @@
+{
+  "resourceType": "Bundle",
+  "id": "hospital_a-formulary",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900001",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900001",
+              "display": "Zorvatrin"
+            }
+          ]
+        },
+        "synonym": [
+          "Zorvex"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900002",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900002",
+              "display": "Kelmapine"
+            }
+          ]
+        },
+        "synonym": [
+          "Kelmaril"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900003",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900003",
+              "display": "Dravolide"
+            }
+          ]
+        },
+        "synonym": [
+          "Dravo"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900004",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900004",
+              "display": "Lumexil"
+            }
+          ]
+        },
+        "synonym": [
+          "Lumex"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900005",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900005",
+              "display": "Pantrecor"
+            }
+          ]
+        },
+        "synonym": [
+          "Pantro"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-900006",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "900006",
+              "display": "Nefrosin"
+            }
+          ]
+        },
+        "synonym": [
+          "Nefro"
+        ]
+      }
+    }
+  ]
+}

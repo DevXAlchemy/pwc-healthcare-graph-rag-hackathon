@@ -1,0 +1,7 @@
+.env
+data/store
+data/telemetry
+tests
+docs/incidents
+__pycache__
+*.pdf

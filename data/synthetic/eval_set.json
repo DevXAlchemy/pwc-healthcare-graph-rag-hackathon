@@ -1,0 +1,110 @@
+[
+  {
+    "id": "q1",
+    "tenant": "hospital_a",
+    "hops": 1,
+    "q": "Which enzyme metabolizes Kelmapine?",
+    "gold": [
+      "CYP3A9"
+    ],
+    "answer_contains": [
+      "CYP3A9"
+    ]
+  },
+  {
+    "id": "q2",
+    "tenant": "hospital_a",
+    "hops": 1,
+    "q": "Which policy covers prior authorization for Dravolide?",
+    "gold": [
+      "PA-POL-202"
+    ],
+    "answer_contains": [
+      "PA-POL-202"
+    ]
+  },
+  {
+    "id": "q3",
+    "tenant": "hospital_a",
+    "hops": 1,
+    "q": "What condition requires a Kelmapine dose adjustment?",
+    "gold": [
+      "N18.3"
+    ],
+    "answer_contains": [
+      "Kidney"
+    ]
+  },
+  {
+    "id": "q4",
+    "tenant": "hospital_a",
+    "hops": 2,
+    "q": "What is the CPT code for the prior authorization policy that applies to Kelmapine?",
+    "gold": [
+      "PA-POL-101",
+      "CPT 99213"
+    ],
+    "answer_contains": [
+      "99213"
+    ]
+  },
+  {
+    "id": "q5",
+    "tenant": "hospital_b",
+    "hops": 2,
+    "q": "What is the CPT code for the prior authorization policy that applies to Kelmapine?",
+    "gold": [
+      "PA-POL-301",
+      "CPT 99215"
+    ],
+    "answer_contains": [
+      "99215"
+    ]
+  },
+  {
+    "id": "q6",
+    "tenant": "hospital_a",
+    "hops": 3,
+    "q": "A patient takes Zorvatrin and is prescribed Kelmapine. Which prior authorization policy applies to Kelmapine and why is an interaction relevant?",
+    "gold": [
+      "Zorvatrin",
+      "CYP3A9",
+      "Kelmapine",
+      "PA-POL-101"
+    ],
+    "answer_contains": [
+      "CYP3A9",
+      "PA-POL-101"
+    ]
+  },
+  {
+    "id": "q7",
+    "tenant": "hospital_a",
+    "hops": 3,
+    "q": "Which drug shares a metabolizing enzyme with Lumexil's inhibition target and what policy does it need?",
+    "gold": [
+      "Lumexil",
+      "CYP2D7",
+      "Dravolide",
+      "PA-POL-202"
+    ],
+    "answer_contains": [
+      "Dravolide",
+      "PA-POL-202"
+    ]
+  },
+  {
+    "id": "q8",
+    "tenant": "hospital_b",
+    "hops": 2,
+    "q": "Which drug is contraindicated with Zorvatrin and which policy governs its prior authorization?",
+    "gold": [
+      "Pantrecor",
+      "PA-POL-302"
+    ],
+    "answer_contains": [
+      "Pantrecor",
+      "PA-POL-302"
+    ]
+  }
+]

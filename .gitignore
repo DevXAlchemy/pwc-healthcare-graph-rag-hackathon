@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/store/
+data/telemetry/
+.pytest_cache/
+graphify-out/cache/
